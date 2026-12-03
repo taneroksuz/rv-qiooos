@@ -366,7 +366,7 @@ module eu (
         v.rob_wentry[0].exception = v.int_issue[0].op.exception | v.int_issue[0].op.ecall | v.int_issue[0].op.ebreak |
             v.agu_exception_lane[0];
         v.rob_wentry[0].ecause = v.int_issue[0].op.exception ? except_illegal_instruction : v.int_issue[0].op.ecall ?
-            except_env_call_user : v.int_issue[0].op.ebreak ? except_breakpoint : v.agu_ecause_lane[0];
+            except_env_call_mach : v.int_issue[0].op.ebreak ? except_breakpoint : v.agu_ecause_lane[0];
         v.rob_wentry[0].result = (v.int_issue[0].op.exception | v.int_issue[0].op.ecall | v.int_issue[0].op.ebreak |
                                   v.agu_exception_lane[0]) ? v.agu_etval_lane[0] : v.eu_result_lane[0];
         v.rob_wentry[0].wdata = v.csr_result;
@@ -386,7 +386,7 @@ module eu (
         v.rob_wentry[1].exception = v.int_issue[1].op.exception | v.int_issue[1].op.ecall | v.int_issue[1].op.ebreak |
             v.agu_exception_lane[1];
         v.rob_wentry[1].ecause = v.int_issue[1].op.exception ? except_illegal_instruction : v.int_issue[1].op.ecall ?
-            except_env_call_user : v.int_issue[1].op.ebreak ? except_breakpoint : v.agu_ecause_lane[1];
+            except_env_call_mach : v.int_issue[1].op.ebreak ? except_breakpoint : v.agu_ecause_lane[1];
         v.rob_wentry[1].result = (v.int_issue[1].op.exception | v.int_issue[1].op.ecall | v.int_issue[1].op.ebreak |
                                   v.agu_exception_lane[1]) ? v.agu_etval_lane[1] : v.eu_result_lane[1];
         v.rob_wentry[1].wdata = v.csr_result;
@@ -407,7 +407,7 @@ module eu (
           v.rob_wentry[l].exception = v.int_issue[l].op.exception | v.int_issue[l].op.ecall | v.int_issue[l].op.ebreak |
               v.agu_exception_lane[l];
           v.rob_wentry[l].ecause = v.int_issue[l].op.exception ? except_illegal_instruction : v.int_issue[l].op.ecall ?
-              except_env_call_user : v.int_issue[l].op.ebreak ? except_breakpoint : v.agu_ecause_lane[l];
+              except_env_call_mach : v.int_issue[l].op.ebreak ? except_breakpoint : v.agu_ecause_lane[l];
           v.rob_wentry[l].result = (v.int_issue[l].op.exception | v.int_issue[l].op.ecall | v.int_issue[l].op.ebreak |
                                     v.agu_exception_lane[l]) ? v.agu_etval_lane[l] : v.eu_result_lane[l];
           v.rob_wentry[l].wdata = v.csr_result;
