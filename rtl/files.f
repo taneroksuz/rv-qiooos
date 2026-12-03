@@ -1,0 +1,45 @@
+# Synthesizable sources in compile order, relative to the repository root.
+# Used by sim/run.sh and the FPGA scripts. A file with the same name in
+# fpga/<tool>/ replaces the entry for that FPGA build.
+rtl/configure.sv
+rtl/pkg/constants.sv
+rtl/pkg/wires.sv
+rtl/pkg/functions.sv
+rtl/core/bit_alu.sv
+rtl/core/btac.sv
+rtl/core/alu.sv
+rtl/core/agu.sv
+rtl/core/bcu.sv
+rtl/core/lsu.sv
+rtl/core/csr_alu.sv
+rtl/core/mul.sv
+rtl/core/div.sv
+rtl/core/compress.sv
+rtl/core/base.sv
+rtl/core/csr.sv
+rtl/core/buffer.sv
+rtl/core/fetch.sv
+rtl/core/decode.sv
+rtl/soc/arbiter.sv
+rtl/soc/bridge.sv
+rtl/soc/bus.sv
+rtl/soc/cdc.sv
+rtl/soc/clint.sv
+rtl/soc/tim.sv
+rtl/soc/rom.sv
+rtl/soc/spi.sv
+rtl/soc/uart_rx.sv
+rtl/soc/uart_tx.sv
+rtl/core/prf.sv
+rtl/core/fl.sv
+rtl/core/rat.sv
+rtl/core/rob.sv
+rtl/core/rs_int.sv
+rtl/core/rs_mem.sv
+rtl/core/rename.sv
+rtl/core/eu.sv
+rtl/core/msu.sv
+rtl/core/commit.sv
+rtl/core/cache.sv
+rtl/core/cpu.sv
+rtl/soc/soc.sv

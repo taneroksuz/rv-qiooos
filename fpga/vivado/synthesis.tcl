@@ -1,46 +1,8 @@
-read_verilog -sv configure.sv
-read_verilog -sv tim.sv
-read_verilog -sv ../../verilog/rtl/constants.sv
-read_verilog -sv ../../verilog/rtl/wires.sv
-read_verilog -sv ../../verilog/rtl/functions.sv
-read_verilog -sv ../../verilog/rtl/bit_alu.sv
-read_verilog -sv ../../verilog/rtl/btac.sv
-read_verilog -sv ../../verilog/rtl/alu.sv
-read_verilog -sv ../../verilog/rtl/agu.sv
-read_verilog -sv ../../verilog/rtl/bcu.sv
-read_verilog -sv ../../verilog/rtl/lsu.sv
-read_verilog -sv ../../verilog/rtl/csr_alu.sv
-read_verilog -sv ../../verilog/rtl/mul.sv
-read_verilog -sv ../../verilog/rtl/div.sv
-read_verilog -sv ../../verilog/rtl/compress.sv
-read_verilog -sv ../../verilog/rtl/base.sv
-read_verilog -sv ../../verilog/rtl/csr.sv
-read_verilog -sv ../../verilog/rtl/buffer.sv
-read_verilog -sv ../../verilog/rtl/fetch.sv
-read_verilog -sv ../../verilog/rtl/decode.sv
-read_verilog -sv ../../verilog/rtl/arbiter.sv
-read_verilog -sv ../../verilog/rtl/bridge.sv
-read_verilog -sv ../../verilog/rtl/bus.sv
-read_verilog -sv ../../verilog/rtl/cdc.sv
-read_verilog -sv ../../verilog/rtl/clint.sv
-read_verilog -sv ../../verilog/rtl/rom.sv
-read_verilog -sv ../../verilog/rtl/ram.sv
-read_verilog -sv ../../verilog/rtl/spi.sv
-read_verilog -sv ../../verilog/rtl/uart_rx.sv
-read_verilog -sv ../../verilog/rtl/uart_tx.sv
-read_verilog -sv ../../verilog/rtl/prf.sv
-read_verilog -sv ../../verilog/rtl/fl.sv
-read_verilog -sv ../../verilog/rtl/rat.sv
-read_verilog -sv ../../verilog/rtl/rob.sv
-read_verilog -sv ../../verilog/rtl/rs_int.sv
-read_verilog -sv ../../verilog/rtl/rs_mem.sv
-read_verilog -sv ../../verilog/rtl/rename.sv
-read_verilog -sv ../../verilog/rtl/eu.sv
-read_verilog -sv ../../verilog/rtl/msu.sv
-read_verilog -sv ../../verilog/rtl/commit.sv
-read_verilog -sv ../../verilog/rtl/cache.sv
-read_verilog -sv ../../verilog/rtl/cpu.sv
-read_verilog -sv ../../verilog/rtl/soc.sv
+source ../rtl_files.tcl
+
+foreach file [rtl_files] {
+    read_verilog -sv $file
+}
 read_verilog -sv ddr2.sv
 read_verilog -sv top.sv
 
