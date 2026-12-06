@@ -282,14 +282,16 @@ module rs_int (
     end
 
     if (flush) begin
-      v.valid_bits  = '0;
-      v.sel_found   = '0;
-      v.issue_ok    = '0;
-      v.free_found  = '0;
-      v.alloc_en    = '0;
-      v.slot_wr     = '0;
-      v.slot_issued = '0;
-      v.rs_o        = init_rs_int_out;
+      v.valid_bits   = '0;
+      v.sel_found    = '0;
+      v.issue_ok     = '0;
+      v.free_found   = '0;
+      v.alloc_en     = '0;
+      v.slot_wr      = '0;
+      v.slot_issued  = '0;
+      v.rs_o         = init_rs_int_out;
+      v.csr_inflight = '0;
+      v.csr_drain    = 1'b0;
     end
     else begin
       for (int i = 0; i < RS_INT_DEPTH; i++) begin
