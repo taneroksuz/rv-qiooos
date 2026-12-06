@@ -1,5 +1,6 @@
 package functions;
-  timeunit 1ns; timeprecision 1ps;
+  timeunit 1ns;
+  timeprecision 1ps;
   import configure::*;
   import wires::*;
   localparam RS_CDB_COUNT = ISSUE_WIDTH + MEM_ISSUE_WIDTH;

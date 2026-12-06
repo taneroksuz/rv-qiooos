@@ -9,7 +9,8 @@ module rob (
   input  rob_in_type  rob_in,
   output rob_out_type rob_out
 );
-  timeunit 1ns; timeprecision 1ps;
+  timeunit 1ns;
+  timeprecision 1ps;
 
   localparam ROB_BANKS     = ISSUE_WIDTH;
   localparam ROB_ROWS      = ROB_DEPTH / ROB_BANKS;

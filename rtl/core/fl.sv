@@ -9,7 +9,8 @@ module fl (
   input  fl_in_type  fl_in,
   output fl_out_type fl_out
 );
-  timeunit 1ns; timeprecision 1ps;
+  timeunit 1ns;
+  timeprecision 1ps;
 
   function automatic logic [FL_CNT_BITS-1:0] fl_wrap(input logic [FL_CNT_BITS-1:0] ptr);
     fl_wrap = (ptr >= FL_CNT_BITS'(FLIST_DEPTH)) ? ptr - FL_CNT_BITS'(FLIST_DEPTH) : ptr;

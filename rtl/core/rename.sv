@@ -8,7 +8,8 @@ module rename (
   input  rename_in_type  rename_in,
   output rename_out_type rename_out
 );
-  timeunit 1ns; timeprecision 1ps;
+  timeunit 1ns;
+  timeprecision 1ps;
 
   logic rob_ok[ISSUE_WIDTH];
   logic stall;

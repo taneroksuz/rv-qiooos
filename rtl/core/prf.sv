@@ -8,7 +8,8 @@ module prf (
   input  prf_in_type  prf_in,
   output prf_out_type prf_out
 );
-  timeunit 1ns; timeprecision 1ps;
+  timeunit 1ns;
+  timeprecision 1ps;
 
   typedef struct packed {
     logic [PRF_WPORTS-1:0][0:0]                  wen;

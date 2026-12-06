@@ -14,7 +14,8 @@ module cpu (
   input  logic        [ 0:0] mtip,
   input  logic        [63:0] mtime
 );
-  timeunit 1ns; timeprecision 1ps;
+  timeunit 1ns;
+  timeprecision 1ps;
 
   if (ARCH_REGS != 32) $error("configure::ARCH_REGS must be 32 for the RV32I register encoding");
   if (PRF_DEPTH <= ARCH_REGS) $error("configure::PRF_DEPTH must be greater than ARCH_REGS");

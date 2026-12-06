@@ -11,7 +11,8 @@ module fetch (
   input  fetch_in_type  fetch_in,
   output fetch_out_type fetch_out
 );
-  timeunit 1ns; timeprecision 1ps;
+  timeunit 1ns;
+  timeprecision 1ps;
 
   fetch_reg_type r, rin;
   fetch_reg_type v;

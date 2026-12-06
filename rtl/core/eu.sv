@@ -10,7 +10,8 @@ module eu (
   input  eu_in_type  eu_in,
   output eu_out_type eu_out
 );
-  timeunit 1ns; timeprecision 1ps;
+  timeunit 1ns;
+  timeprecision 1ps;
 
   localparam MUL_WB_BASE = ISSUE_WIDTH - MUL_COUNT;
 

@@ -14,7 +14,8 @@ module soc (
   input  mem_out_type ram_out,
   output mem_in_type  ram_in
 );
-  timeunit 1ns; timeprecision 1ps;
+  timeunit 1ns;
+  timeprecision 1ps;
 
   mem_in_type  imem_in [0:1];
   mem_in_type  dmem_in [0:1];
@@ -30,7 +31,7 @@ module soc (
   mem_out_type rom_out, spi_out, clint_out, uart_out;
 
   logic [0:0] meip, msip, mtip;
-  logic [0:0] uart_irq;
+  logic [ 0:0] uart_irq;
   logic [63:0] mtime;
 
   assign meip = uart_irq;

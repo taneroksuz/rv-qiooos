@@ -9,7 +9,8 @@ module rat (
   input  rat_in_type  rat_in,
   output rat_out_type rat_out
 );
-  timeunit 1ns; timeprecision 1ps;
+  timeunit 1ns;
+  timeprecision 1ps;
 
   logic [PRF_ADDR_BITS-1:0] spec[0:ARCH_REGS-1];
   logic [PRF_ADDR_BITS-1:0] comm[0:ARCH_REGS-1];

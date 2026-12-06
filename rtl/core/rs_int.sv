@@ -10,7 +10,8 @@ module rs_int (
   input  rs_int_in_type  rs_in,
   output rs_int_out_type rs_out
 );
-  timeunit 1ns; timeprecision 1ps;
+  timeunit 1ns;
+  timeprecision 1ps;
 
   typedef struct packed {
     logic [RS_INT_DEPTH-1:0]                      valid_bits;

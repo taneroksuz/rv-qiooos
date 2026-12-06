@@ -1,5 +1,6 @@
 package cache_wires;
-  timeunit 1ns; timeprecision 1ps;
+  timeunit 1ns;
+  timeprecision 1ps;
 
   import configure::*;
 
@@ -52,7 +53,8 @@ module cache_ram (
   input  cache_ram_in_type  cache_ram_in,
   output cache_ram_out_type cache_ram_out
 );
-  timeunit 1ns; timeprecision 1ps;
+  timeunit 1ns;
+  timeprecision 1ps;
 
   localparam CDEPTH = $clog2(CACHE_DEPTH);
 
@@ -85,7 +87,8 @@ module cache_tag_ram (
   input  cache_tag_in_type  cache_tag_in,
   output cache_tag_out_type cache_tag_out
 );
-  timeunit 1ns; timeprecision 1ps;
+  timeunit 1ns;
+  timeprecision 1ps;
 
   localparam CDEPTH = $clog2(CACHE_DEPTH);
   localparam CWIDTH = $clog2(CACHE_WIDTH);
@@ -134,7 +137,8 @@ module cache_ctrl (
   input  mem_out_type       mem_out      [0:1],
   output mem_in_type        mem_in       [0:1]
 );
-  timeunit 1ns; timeprecision 1ps;
+  timeunit 1ns;
+  timeprecision 1ps;
 
   localparam CDEPTH = $clog2(CACHE_DEPTH);
   localparam CWIDTH = $clog2(CACHE_WIDTH);
@@ -400,7 +404,8 @@ module cache (
   input  mem_out_type   mem_out  [0:1],
   output mem_in_type    mem_in   [0:1]
 );
-  timeunit 1ns; timeprecision 1ps;
+  timeunit 1ns;
+  timeprecision 1ps;
 
   cache_vec_in_type  cache_vec_in;
   cache_vec_out_type cache_vec_out;

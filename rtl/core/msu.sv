@@ -10,7 +10,8 @@ module msu (
   input  msu_in_type  msu_in,
   output msu_out_type msu_out
 );
-  timeunit 1ns; timeprecision 1ps;
+  timeunit 1ns;
+  timeprecision 1ps;
 
   typedef struct packed {
     cdb_type [MEM_ISSUE_WIDTH-1:0]                 cdb;

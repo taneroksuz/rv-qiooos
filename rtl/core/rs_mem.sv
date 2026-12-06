@@ -10,7 +10,8 @@ module rs_mem (
   input  rs_mem_in_type  rs_in,
   output rs_mem_out_type rs_out
 );
-  timeunit 1ns; timeprecision 1ps;
+  timeunit 1ns;
+  timeprecision 1ps;
 
   localparam MEM_ADDR_BITS = RS_MEM_ADDR_BITS;
 

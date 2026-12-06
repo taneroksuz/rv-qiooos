@@ -10,7 +10,8 @@ module commit (
   input  commit_in_type  commit_in,
   output commit_out_type commit_out
 );
-  timeunit 1ns; timeprecision 1ps;
+  timeunit 1ns;
+  timeprecision 1ps;
 
   typedef struct packed {
     csr_write_in_type                                csr_win;

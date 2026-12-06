@@ -11,7 +11,8 @@ module decode (
   input  decode_in_type  decode_in,
   output decode_out_type decode_out
 );
-  timeunit 1ns; timeprecision 1ps;
+  timeunit 1ns;
+  timeprecision 1ps;
 
   decode_reg_type r, rin;
   decode_reg_type v;
