@@ -28,8 +28,7 @@ rtl/soc/clint.sv
 rtl/soc/tim.sv
 rtl/soc/rom.sv
 rtl/soc/spi.sv
-rtl/soc/uart_rx.sv
-rtl/soc/uart_tx.sv
+rtl/soc/uart.sv
 rtl/core/prf.sv
 rtl/core/fl.sv
 rtl/core/rat.sv

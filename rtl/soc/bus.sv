@@ -5,26 +5,24 @@ module bus (
   input  logic        reset,
   input  logic        clear,
   input  logic        clock,
-  input  mem_in_type  imem_in    [0:1],
-  output mem_out_type imem_out   [0:1],
-  input  mem_in_type  dmem_in    [0:1],
-  output mem_out_type dmem_out   [0:1],
-  input  mem_out_type itim_out   [0:1],
-  input  mem_out_type dtim_out   [0:1],
-  output mem_in_type  itim_in    [0:1],
-  output mem_in_type  dtim_in    [0:1],
+  input  mem_in_type  imem_in  [0:1],
+  output mem_out_type imem_out [0:1],
+  input  mem_in_type  dmem_in  [0:1],
+  output mem_out_type dmem_out [0:1],
+  input  mem_out_type itim_out [0:1],
+  input  mem_out_type dtim_out [0:1],
+  output mem_in_type  itim_in  [0:1],
+  output mem_in_type  dtim_in  [0:1],
   input  mem_out_type rom_out,
   input  mem_out_type ram_out,
   input  mem_out_type spi_out,
   input  mem_out_type clint_out,
-  input  mem_out_type uart_rx_out,
-  input  mem_out_type uart_tx_out,
+  input  mem_out_type uart_out,
   output mem_in_type  rom_in,
   output mem_in_type  ram_in,
   output mem_in_type  spi_in,
   output mem_in_type  clint_in,
-  output mem_in_type  uart_rx_in,
-  output mem_in_type  uart_tx_in
+  output mem_in_type  uart_in
 );
   timeunit 1ns; timeprecision 1ps;
 
@@ -150,22 +148,20 @@ module bus (
   );
 
   bridge bridge_comp (
-    .reset      (reset),
-    .clock      (clock),
-    .bridge_in  (bridge_in),
-    .bridge_out (bridge_out),
-    .rom_in     (rom_in),
-    .ram_in     (ram_in),
-    .spi_in     (spi_in),
-    .clint_in   (clint_in),
-    .uart_rx_in (uart_rx_in),
-    .uart_tx_in (uart_tx_in),
-    .rom_out    (rom_out),
-    .ram_out    (ram_out),
-    .spi_out    (spi_out),
-    .clint_out  (clint_out),
-    .uart_rx_out(uart_rx_out),
-    .uart_tx_out(uart_tx_out)
+    .reset     (reset),
+    .clock     (clock),
+    .bridge_in (bridge_in),
+    .bridge_out(bridge_out),
+    .rom_in    (rom_in),
+    .ram_in    (ram_in),
+    .spi_in    (spi_in),
+    .clint_in  (clint_in),
+    .uart_in   (uart_in),
+    .rom_out   (rom_out),
+    .ram_out   (ram_out),
+    .spi_out   (spi_out),
+    .clint_out (clint_out),
+    .uart_out  (uart_out)
   );
 
 endmodule

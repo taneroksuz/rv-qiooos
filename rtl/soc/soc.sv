@@ -26,14 +26,14 @@ module soc (
   mem_out_type itim_out[0:1];
   mem_out_type dtim_out[0:1];
 
-  mem_in_type rom_in, spi_in, clint_in, uart_rx_in, uart_tx_in;
-  mem_out_type rom_out, spi_out, clint_out, uart_rx_out, uart_tx_out;
+  mem_in_type rom_in, spi_in, clint_in, uart_in;
+  mem_out_type rom_out, spi_out, clint_out, uart_out;
 
   logic [0:0] meip, msip, mtip;
-  logic [0:0] rx_irq, tx_irq;
+  logic [0:0] uart_irq;
   logic [63:0] mtime;
 
-  assign meip = rx_irq | tx_irq;
+  assign meip = uart_irq;
 
   cpu cpu_comp (
     .reset   (reset),
@@ -50,29 +50,27 @@ module soc (
   );
 
   bus bus_comp (
-    .reset      (reset),
-    .clear      (clear),
-    .clock      (clock),
-    .imem_in    (imem_in),
-    .imem_out   (imem_out),
-    .dmem_in    (dmem_in),
-    .dmem_out   (dmem_out),
-    .itim_in    (itim_in),
-    .dtim_in    (dtim_in),
-    .itim_out   (itim_out),
-    .dtim_out   (dtim_out),
-    .rom_in     (rom_in),
-    .ram_in     (ram_in),
-    .spi_in     (spi_in),
-    .clint_in   (clint_in),
-    .uart_rx_in (uart_rx_in),
-    .uart_tx_in (uart_tx_in),
-    .rom_out    (rom_out),
-    .ram_out    (ram_out),
-    .spi_out    (spi_out),
-    .clint_out  (clint_out),
-    .uart_rx_out(uart_rx_out),
-    .uart_tx_out(uart_tx_out)
+    .reset    (reset),
+    .clear    (clear),
+    .clock    (clock),
+    .imem_in  (imem_in),
+    .imem_out (imem_out),
+    .dmem_in  (dmem_in),
+    .dmem_out (dmem_out),
+    .itim_in  (itim_in),
+    .dtim_in  (dtim_in),
+    .itim_out (itim_out),
+    .dtim_out (dtim_out),
+    .rom_in   (rom_in),
+    .ram_in   (ram_in),
+    .spi_in   (spi_in),
+    .clint_in (clint_in),
+    .uart_in  (uart_in),
+    .rom_out  (rom_out),
+    .ram_out  (ram_out),
+    .spi_out  (spi_out),
+    .clint_out(clint_out),
+    .uart_out (uart_out)
   );
 
   tim itim_comp (
@@ -121,25 +119,15 @@ module soc (
     .ss     (ss)
   );
 
-  uart_rx #(
+  uart #(
     .CLOCK_RATE(CLK_DIVIDER_BIT)
-  ) uart_rx_comp (
+  ) uart_comp (
     .reset   (reset),
     .clock   (clock),
-    .uart_in (uart_rx_in),
-    .uart_out(uart_rx_out),
-    .rx_irq  (rx_irq),
-    .rx      (rx)
-  );
-
-  uart_tx #(
-    .CLOCK_RATE(CLK_DIVIDER_BIT)
-  ) uart_tx_comp (
-    .reset   (reset),
-    .clock   (clock),
-    .uart_in (uart_tx_in),
-    .uart_out(uart_tx_out),
-    .tx_irq  (tx_irq),
+    .uart_in (uart_in),
+    .uart_out(uart_out),
+    .uart_irq(uart_irq),
+    .rx      (rx),
     .tx      (tx)
   );
 
