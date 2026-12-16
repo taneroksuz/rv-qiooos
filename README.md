@@ -52,7 +52,7 @@ rv-qiooos/
 │   │   ├── ip/           PLL
 │   │   └── synthesis.tcl
 │   └── vivado/           Digilent Nexys 4 DDR (AMD Artix-7, xc7a100tcsg324-1)
-│       ├── rtl/          top, DDR2 controller, board configure.sv and tim.sv
+│       ├── rtl/          top, DDR2 controller, board configure.sv, tim.sv and prf.sv
 │       ├── constraints/  top.xdc, ddr2.xdc
 │       ├── ip/           PLL
 │       └── synthesis.tcl, program.tcl
@@ -168,7 +168,7 @@ commands and `VIVADO_HW_TARGET` selects the Vivado hardware target.
 The FPGA flows read the same `rtl/files.f`. A file in `fpga/<tool>/rtl/` with
 the same name as an RTL file replaces it for that board; this is how the
 board-specific `configure.sv` (clock, memory sizes) and `tim.sv` (vendor RAM)
-are selected.
+are selected; for Vivado, `prf.sv` keeps the physical register file in LUT RAM.
 
 After programming, the boot loader in the ROM waits for a program on the UART
 (115200 baud, 8N1). Compile the programs first with `make programs` (on
@@ -221,23 +221,23 @@ Utilization after place and route with `fpga/<tool>/synthesis.tcl` (CPU at
 25 MHz). "Whole design" includes the SoC (bus, CLINT, UART, SPI, ROM, TIM) and
 the external memory controller; "CPU" is the core alone (`soc_comp/cpu_comp`).
 
-Digilent Nexys 4 DDR (xc7a100tcsg324-1), Vivado 2026.1, worst setup slack 0.807 ns:
+Digilent Nexys 4 DDR (xc7a100tcsg324-1), Vivado 2026.1, worst setup slack 0.192 ns:
 
 | Resource | Whole design | CPU | Device |
 |----------|-------------:|----:|-------:|
-| LUTs | 54,497 | 53,094 | 63,400 |
-| LUTs as memory | 192 | 192 | 19,000 |
-| Registers (FFs) | 16,152 | 14,431 | 126,800 |
+| LUTs | 48,301 | 46,885 | 63,400 |
+| LUTs as memory | 2,304 | 2,304 | 19,000 |
+| Registers (FFs) | 14,422 | 12,701 | 126,800 |
 | Block RAM (36 Kb tiles) | 104.5 | 40.5 | 135 |
 | DSP48E1 | 8 | 8 | 240 |
 
-Terasic DE23-Lite (A3CZ135BB18AE7S), Quartus Prime Pro 26.3, worst setup slack 1.480 ns:
+Terasic DE23-Lite (A3CZ135BB18AE7S), Quartus Prime Pro 26.3, worst setup slack 0.999 ns:
 
 | Resource | Whole design | CPU | Device |
 |----------|-------------:|----:|-------:|
-| ALMs | 35,003 | 33,131 | 45,800 |
-| ALUTs | 49,015 | 46,464 | – |
-| Registers | 16,833 | 15,472 | – |
+| ALMs | 34,953 | 33,019 | 45,800 |
+| ALUTs | 48,858 | 46,238 | – |
+| Registers | 16,830 | 15,472 | – |
 | M20K blocks | 196 | 68 | 353 |
 | Block memory bits | 3,334,144 | 1,236,992 | 7,229,440 |
 | DSP blocks | 4 | 4 | 184 |
