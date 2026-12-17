@@ -28,18 +28,10 @@ module eu (
     rs_entry_type [ISSUE_WIDTH-1:0]                int_issue;
     logic [ISSUE_WIDTH-1:0]                        int_issue_valid;
     logic [ISSUE_WIDTH-1:0][31:0]                  agu_result_lane;
-    logic [ISSUE_WIDTH-1:0]                        agu_exception_lane;
-    logic [ISSUE_WIDTH-1:0][7:0]                   agu_ecause_lane;
-    logic [ISSUE_WIDTH-1:0][31:0]                  agu_etval_lane;
     logic [ISSUE_WIDTH-1:0][31:0]                  bit_result_lane;
     logic [ISSUE_WIDTH-1:0]                        branch_taken_lane;
     logic [ISSUE_WIDTH-1:0][31:0]                  eu_result_lane;
     logic [ISSUE_WIDTH-1:0]                        eu_done_lane;
-    logic [ISSUE_WIDTH-1:0]                        agu_need;
-    logic [AGU_BRANCH_COUNT-1:0][1:0]              agu_owner;
-    logic [AGU_BRANCH_COUNT-1:0]                   agu_found;
-    logic [BCU_COUNT-1:0][1:0]                     bcu_owner;
-    logic [BCU_COUNT-1:0]                          bcu_found;
     logic [MUL_COUNT-1:0][1:0]                     mul_owner;
     logic [MUL_COUNT-1:0]                          mul_found;
     logic [MUL_COUNT-1:0]                          mul_pend;
@@ -127,99 +119,44 @@ module eu (
       eu_out.alu_in[l].rdata2 = v.int_issue[l].rdata2;
       eu_out.alu_in[l].imm    = v.int_issue[l].imm;
       eu_out.alu_in[l].sel    = v.int_issue[l].op.rden2;
+      eu_out.alu_in[l].branch = v.int_issue[l].op.branch;
       eu_out.alu_in[l].alu_op = rs_alu_op(v.int_issue[l].unit_op);
+      eu_out.alu_in[l].bcu_op = rs_bcu_op(v.int_issue[l].unit_op);
     end
 
     for (int l = 0; l < MEM_ISSUE_WIDTH; l++) begin
-      eu_out.agu_in[AGU_BRANCH_COUNT+l].rdata1 = eu_in.mem_issue[l].rdata1;
-      eu_out.agu_in[AGU_BRANCH_COUNT+l].imm    = eu_in.mem_issue[l].imm;
-      eu_out.agu_in[AGU_BRANCH_COUNT+l].pc     = eu_in.mem_issue[l].pc;
-      eu_out.agu_in[AGU_BRANCH_COUNT+l].auipc  = 1'b0;
-      eu_out.agu_in[AGU_BRANCH_COUNT+l].jal    = 1'b0;
-      eu_out.agu_in[AGU_BRANCH_COUNT+l].jalr   = 1'b0;
-      eu_out.agu_in[AGU_BRANCH_COUNT+l].branch = 1'b0;
-      eu_out.agu_in[AGU_BRANCH_COUNT+l].load   = eu_in.mem_issue[l].op.load;
-      eu_out.agu_in[AGU_BRANCH_COUNT+l].store  = eu_in.mem_issue[l].op.store;
-      eu_out.agu_in[AGU_BRANCH_COUNT+l].lsu_op = rs_lsu_op(eu_in.mem_issue[l].unit_op);
-    end
-
-    for (int p = 0; p < AGU_BRANCH_COUNT; p++) begin
-      v.agu_found[p] = 1'b0;
-      v.agu_owner[p] = 2'(0);
+      eu_out.agu_in[ISSUE_WIDTH+l].rdata1 = eu_in.mem_issue[l].rdata1;
+      eu_out.agu_in[ISSUE_WIDTH+l].imm    = eu_in.mem_issue[l].imm;
+      eu_out.agu_in[ISSUE_WIDTH+l].pc     = eu_in.mem_issue[l].pc;
+      eu_out.agu_in[ISSUE_WIDTH+l].auipc  = 1'b0;
+      eu_out.agu_in[ISSUE_WIDTH+l].jal    = 1'b0;
+      eu_out.agu_in[ISSUE_WIDTH+l].jalr   = 1'b0;
+      eu_out.agu_in[ISSUE_WIDTH+l].branch = 1'b0;
+      eu_out.agu_in[ISSUE_WIDTH+l].load   = eu_in.mem_issue[l].op.load;
+      eu_out.agu_in[ISSUE_WIDTH+l].store  = eu_in.mem_issue[l].op.store;
+      eu_out.agu_in[ISSUE_WIDTH+l].lsu_op = rs_lsu_op(eu_in.mem_issue[l].unit_op);
     end
 
     for (int l = 0; l < ISSUE_WIDTH; l++) begin
-      v.agu_need[l] = v.int_issue_valid[l] &&
-          (v.int_issue[l].op.auipc || v.int_issue[l].op.jal || v.int_issue[l].op.jalr || v.int_issue[l].op.branch);
-      if (v.agu_need[l]) begin
-        for (int p = 0; p < AGU_BRANCH_COUNT; p++) begin
-          if (!v.agu_found[p]) begin
-            v.agu_owner[p] = 2'(l);
-            v.agu_found[p] = 1'b1;
-            break;
-          end
-        end
-      end
-    end
-
-    for (int p = 0; p < AGU_BRANCH_COUNT; p++) begin
-      eu_out.agu_in[p].rdata1 = v.agu_found[p] ? v.int_issue[v.agu_owner[p]].rdata1 : 32'h0;
-      eu_out.agu_in[p].imm    = v.agu_found[p] ? v.int_issue[v.agu_owner[p]].imm : 32'h0;
-      eu_out.agu_in[p].pc     = v.agu_found[p] ? v.int_issue[v.agu_owner[p]].pc : 32'h0;
-      eu_out.agu_in[p].auipc  = v.agu_found[p] ? v.int_issue[v.agu_owner[p]].op.auipc : 1'b0;
-      eu_out.agu_in[p].jal    = v.agu_found[p] ? v.int_issue[v.agu_owner[p]].op.jal : 1'b0;
-      eu_out.agu_in[p].jalr   = v.agu_found[p] ? v.int_issue[v.agu_owner[p]].op.jalr : 1'b0;
-      eu_out.agu_in[p].branch = v.agu_found[p] ? v.int_issue[v.agu_owner[p]].op.branch : 1'b0;
-      eu_out.agu_in[p].load   = 1'b0;
-      eu_out.agu_in[p].store  = 1'b0;
-      eu_out.agu_in[p].lsu_op = init_lsu_op;
+      eu_out.agu_in[l].rdata1 = v.int_issue[l].rdata1;
+      eu_out.agu_in[l].imm    = v.int_issue[l].imm;
+      eu_out.agu_in[l].pc     = v.int_issue[l].pc;
+      eu_out.agu_in[l].auipc  = v.int_issue[l].op.auipc;
+      eu_out.agu_in[l].jal    = v.int_issue[l].op.jal;
+      eu_out.agu_in[l].jalr   = v.int_issue[l].op.jalr;
+      eu_out.agu_in[l].branch = v.int_issue[l].op.branch;
+      eu_out.agu_in[l].load   = 1'b0;
+      eu_out.agu_in[l].store  = 1'b0;
+      eu_out.agu_in[l].lsu_op = init_lsu_op;
     end
 
     for (int l = 0; l < ISSUE_WIDTH; l++) begin
-      v.agu_result_lane[l]    = v.npc_lane[l];
-      v.agu_exception_lane[l] = 1'b0;
-      v.agu_ecause_lane[l]    = '0;
-      for (int p = 0; p < AGU_BRANCH_COUNT; p++) begin
-        if (v.agu_found[p] && (v.agu_owner[p] == 2'(l))) begin
-          v.agu_result_lane[l]    = eu_in.agu_out[p].address;
-          v.agu_exception_lane[l] = eu_in.agu_out[p].exception;
-          v.agu_ecause_lane[l]    = eu_in.agu_out[p].ecause;
-        end
-      end
-      v.agu_etval_lane[l] = v.agu_exception_lane[l] ? v.agu_result_lane[l] : 32'h0;
-    end
-
-    for (int p = 0; p < BCU_COUNT; p++) begin
-      v.bcu_found[p] = 1'b0;
-      v.bcu_owner[p] = 2'(0);
+      v.agu_result_lane[l] = (v.int_issue[l].op.auipc | v.int_issue[l].op.jal | v.int_issue[l].op.jalr |
+                              v.int_issue[l].op.branch) ? eu_in.agu_out[l].address : v.npc_lane[l];
     end
 
     for (int l = 0; l < ISSUE_WIDTH; l++) begin
-      if (v.int_issue_valid[l] && v.int_issue[l].op.branch) begin
-        for (int p = 0; p < BCU_COUNT; p++) begin
-          if (!v.bcu_found[p]) begin
-            v.bcu_owner[p] = 2'(l);
-            v.bcu_found[p] = 1'b1;
-            break;
-          end
-        end
-      end
-    end
-
-    for (int p = 0; p < BCU_COUNT; p++) begin
-      eu_out.bcu_in[p].rdata1 = v.bcu_found[p] ? v.int_issue[v.bcu_owner[p]].rdata1 : 32'h0;
-      eu_out.bcu_in[p].rdata2 = v.bcu_found[p] ? v.int_issue[v.bcu_owner[p]].rdata2 : 32'h0;
-      eu_out.bcu_in[p].enable = v.bcu_found[p];
-      eu_out.bcu_in[p].bcu_op = v.bcu_found[p] ? rs_bcu_op(v.int_issue[v.bcu_owner[p]].unit_op) : init_bcu_op;
-    end
-
-    for (int l = 0; l < ISSUE_WIDTH; l++) begin
-      v.branch_taken_lane[l] = 1'b0;
-      for (int p = 0; p < BCU_COUNT; p++) begin
-        if (v.bcu_found[p] && (v.bcu_owner[p] == 2'(l))) begin
-          v.branch_taken_lane[l] = v.int_issue[l].op.branch & eu_in.bcu_out[p].branch;
-        end
-      end
+      v.branch_taken_lane[l] = eu_in.alu_out[l].branch;
     end
 
     for (int p = 0; p < MUL_COUNT; p++) begin
@@ -364,12 +301,11 @@ module eu (
         v.rob_wentry[0].target = v.agu_result_lane[0];
         v.rob_wentry[0].branch = v.int_issue[0].op.branch;
         v.rob_wentry[0].jump = v.int_issue[0].op.jal | v.int_issue[0].op.jalr | v.branch_taken_lane[0];
-        v.rob_wentry[0].exception = v.int_issue[0].op.exception | v.int_issue[0].op.ecall | v.int_issue[0].op.ebreak |
-            v.agu_exception_lane[0];
-        v.rob_wentry[0].ecause = v.int_issue[0].op.exception ? except_illegal_instruction : v.int_issue[0].op.ecall ?
-            except_env_call_mach : v.int_issue[0].op.ebreak ? except_breakpoint : v.agu_ecause_lane[0];
-        v.rob_wentry[0].result = (v.int_issue[0].op.exception | v.int_issue[0].op.ecall | v.int_issue[0].op.ebreak |
-                                  v.agu_exception_lane[0]) ? v.agu_etval_lane[0] : v.eu_result_lane[0];
+        v.rob_wentry[0].exception = v.int_issue[0].op.exception | v.int_issue[0].op.ecall | v.int_issue[0].op.ebreak;
+        v.rob_wentry[0].ecause = v.int_issue[0].op.exception ? except_illegal_instruction :
+            v.int_issue[0].op.ecall ? except_env_call_mach : v.int_issue[0].op.ebreak ? except_breakpoint : '0;
+        v.rob_wentry[0].result = (v.int_issue[0].op.exception | v.int_issue[0].op.ecall | v.int_issue[0].op.ebreak) ?
+            32'h0 : v.eu_result_lane[0];
         v.rob_wentry[0].wdata = v.csr_result;
       end
 
@@ -384,12 +320,11 @@ module eu (
         v.rob_wentry[1].target = v.agu_result_lane[1];
         v.rob_wentry[1].branch = v.int_issue[1].op.branch;
         v.rob_wentry[1].jump = v.int_issue[1].op.jal | v.int_issue[1].op.jalr | v.branch_taken_lane[1];
-        v.rob_wentry[1].exception = v.int_issue[1].op.exception | v.int_issue[1].op.ecall | v.int_issue[1].op.ebreak |
-            v.agu_exception_lane[1];
-        v.rob_wentry[1].ecause = v.int_issue[1].op.exception ? except_illegal_instruction : v.int_issue[1].op.ecall ?
-            except_env_call_mach : v.int_issue[1].op.ebreak ? except_breakpoint : v.agu_ecause_lane[1];
-        v.rob_wentry[1].result = (v.int_issue[1].op.exception | v.int_issue[1].op.ecall | v.int_issue[1].op.ebreak |
-                                  v.agu_exception_lane[1]) ? v.agu_etval_lane[1] : v.eu_result_lane[1];
+        v.rob_wentry[1].exception = v.int_issue[1].op.exception | v.int_issue[1].op.ecall | v.int_issue[1].op.ebreak;
+        v.rob_wentry[1].ecause = v.int_issue[1].op.exception ? except_illegal_instruction :
+            v.int_issue[1].op.ecall ? except_env_call_mach : v.int_issue[1].op.ebreak ? except_breakpoint : '0;
+        v.rob_wentry[1].result = (v.int_issue[1].op.exception | v.int_issue[1].op.ecall | v.int_issue[1].op.ebreak) ?
+            32'h0 : v.eu_result_lane[1];
         v.rob_wentry[1].wdata = v.csr_result;
       end
 
@@ -405,12 +340,11 @@ module eu (
           v.rob_wentry[l].target = v.agu_result_lane[l];
           v.rob_wentry[l].branch = v.int_issue[l].op.branch;
           v.rob_wentry[l].jump = v.int_issue[l].op.jal | v.int_issue[l].op.jalr | v.branch_taken_lane[l];
-          v.rob_wentry[l].exception = v.int_issue[l].op.exception | v.int_issue[l].op.ecall | v.int_issue[l].op.ebreak |
-              v.agu_exception_lane[l];
-          v.rob_wentry[l].ecause = v.int_issue[l].op.exception ? except_illegal_instruction : v.int_issue[l].op.ecall ?
-              except_env_call_mach : v.int_issue[l].op.ebreak ? except_breakpoint : v.agu_ecause_lane[l];
-          v.rob_wentry[l].result = (v.int_issue[l].op.exception | v.int_issue[l].op.ecall | v.int_issue[l].op.ebreak |
-                                    v.agu_exception_lane[l]) ? v.agu_etval_lane[l] : v.eu_result_lane[l];
+          v.rob_wentry[l].exception = v.int_issue[l].op.exception | v.int_issue[l].op.ecall | v.int_issue[l].op.ebreak;
+          v.rob_wentry[l].ecause = v.int_issue[l].op.exception ? except_illegal_instruction :
+              v.int_issue[l].op.ecall ? except_env_call_mach : v.int_issue[l].op.ebreak ? except_breakpoint : '0;
+          v.rob_wentry[l].result = (v.int_issue[l].op.exception | v.int_issue[l].op.ecall | v.int_issue[l].op.ebreak) ?
+              32'h0 : v.eu_result_lane[l];
           v.rob_wentry[l].wdata = v.csr_result;
         end
       end
@@ -435,13 +369,13 @@ module eu (
           v.rob_wtag_store[p] = eu_in.mem_issue[p].rob_tag;
           v.rob_wen_store[p] = 1'b1;
           v.rob_wentry_store[p].done = 1'b1;
-          v.rob_wentry_store[p].target = eu_in.agu_out[AGU_BRANCH_COUNT+p].address;
+          v.rob_wentry_store[p].target = eu_in.agu_out[ISSUE_WIDTH+p].address;
           v.rob_wentry_store[p].wdata = v.mstore_data[p];
-          v.rob_wentry_store[p].store_strb = eu_in.agu_out[AGU_BRANCH_COUNT+p].byteenable;
-          v.rob_wentry_store[p].exception = eu_in.agu_out[AGU_BRANCH_COUNT+p].exception;
-          v.rob_wentry_store[p].ecause = eu_in.agu_out[AGU_BRANCH_COUNT+p].ecause;
-          v.rob_wentry_store[p].result = eu_in.agu_out[AGU_BRANCH_COUNT+p].exception ?
-              eu_in.agu_out[AGU_BRANCH_COUNT+p].address : 32'h0;
+          v.rob_wentry_store[p].store_strb = eu_in.agu_out[ISSUE_WIDTH+p].byteenable;
+          v.rob_wentry_store[p].exception = eu_in.agu_out[ISSUE_WIDTH+p].exception;
+          v.rob_wentry_store[p].ecause = eu_in.agu_out[ISSUE_WIDTH+p].ecause;
+          v.rob_wentry_store[p].result = eu_in.agu_out[ISSUE_WIDTH+p].exception ? eu_in.agu_out[ISSUE_WIDTH+p].address :
+              32'h0;
         end
       end
 

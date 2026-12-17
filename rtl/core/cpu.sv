@@ -30,8 +30,6 @@ module cpu (
   csr_read_in_type        csr_rin;
   alu_in_type             alu_in       [   0:ALU_COUNT-1];
   alu_out_type            alu_out      [   0:ALU_COUNT-1];
-  bcu_in_type             bcu_in       [   0:BCU_COUNT-1];
-  bcu_out_type            bcu_out      [   0:BCU_COUNT-1];
   mul_in_type             mul_in       [   0:MUL_COUNT-1];
   mul_out_type            mul_out      [   0:MUL_COUNT-1];
   div_in_type             div_in;
@@ -230,12 +228,6 @@ module cpu (
     end
   endgenerate
   generate
-    for (i = 0; i < BCU_COUNT; i++) begin : g_bcu_port
-      assign bcu_in[i]        = eu_out.bcu_in[i];
-      assign eu_in.bcu_out[i] = bcu_out[i];
-    end
-  endgenerate
-  generate
     for (i = 0; i < MUL_COUNT; i++) begin : g_mul_port
       assign mul_in[i]        = eu_out.mul_in[i];
       assign eu_in.mul_out[i] = mul_out[i];
@@ -271,7 +263,7 @@ module cpu (
     for (i = 0; i < MEM_ISSUE_WIDTH; i++) begin : g_msu_mem_issue
       assign msu_in.issue[i]              = eu_in.mem_issue[i];
       assign msu_in.issue_valid[i]        = eu_in.mem_issue_valid[i];
-      assign msu_in.agu_out[i]            = agu_out[AGU_BRANCH_COUNT+i];
+      assign msu_in.agu_out[i]            = agu_out[ISSUE_WIDTH+i];
       assign msu_in.lsu_out[i]            = lsu_out[i];
       assign msu_in.dmem_out[i]           = dmem_out[i];
       assign msu_in.commit_store[i]       = commit_out.store_slot_valid[i];
@@ -307,14 +299,6 @@ module cpu (
     end
   endgenerate
   generate
-    for (i = 0; i < BCU_COUNT; i++) begin : g_bcu_comp
-      bcu bcu_comp (
-        .bcu_in (bcu_in[i]),
-        .bcu_out(bcu_out[i])
-      );
-    end
-  endgenerate
-  generate
     for (i = 0; i < LSU_COUNT; i++) begin : g_lsu_comp
       lsu lsu_comp (
         .lsu_in (lsu_in[i]),
@@ -329,7 +313,6 @@ module cpu (
   generate
     for (i = 0; i < MUL_COUNT; i++) begin : g_mul_comp
       mul mul_comp (
-        .reset  (reset),
         .clock  (clock),
         .mul_in (mul_in[i]),
         .mul_out(mul_out[i])

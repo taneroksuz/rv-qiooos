@@ -15,7 +15,6 @@ package configure;
   localparam MEM_ISSUE_WIDTH = 2;
 
   localparam ALU_COUNT     = ISSUE_WIDTH;
-  localparam BCU_COUNT     = 2;
   localparam MUL_COUNT     = 2;
   localparam DIV_COUNT     = 1;
   localparam BITALU_COUNT  = 1;
@@ -23,7 +22,7 @@ package configure;
   localparam LSU_COUNT     = MEM_ISSUE_WIDTH;
 
   localparam AGU_BRANCH_COUNT = 2;
-  localparam AGU_COUNT        = AGU_BRANCH_COUNT + MEM_ISSUE_WIDTH;
+  localparam AGU_COUNT        = ISSUE_WIDTH + MEM_ISSUE_WIDTH;
 
   localparam TIM_WIDTH = 32;
   localparam TIM_DEPTH = 1024;

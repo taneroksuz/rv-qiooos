@@ -25,27 +25,6 @@ package functions;
       else store_data = 0;
     end
   endfunction
-  function automatic [31:0] bit_andn;
-    input [31:0] rs1;
-    input [31:0] rs2;
-    begin
-      bit_andn = rs1 & ~rs2;
-    end
-  endfunction
-  function automatic [31:0] bit_orn;
-    input [31:0] rs1;
-    input [31:0] rs2;
-    begin
-      bit_orn = rs1 | ~rs2;
-    end
-  endfunction
-  function automatic [31:0] bit_xnor;
-    input [31:0] rs1;
-    input [31:0] rs2;
-    begin
-      bit_xnor = ~(rs1 ^ rs2);
-    end
-  endfunction
   function automatic [31:0] bit_zexth;
     input [31:0] rs1;
     begin
@@ -91,20 +70,6 @@ package functions;
       bit_cpop = {26'h0, l5};
     end
   endfunction
-  function automatic [31:0] bit_minmax;
-    input [31:0] rs1;
-    input [31:0] rs2;
-    input [1:0] op;
-    logic [32:0] r1, r2;
-    logic [0:0] lt;
-    begin
-      r1 = {op[0] ? 1'b0 : rs1[31], rs1};
-      r2 = {op[0] ? 1'b0 : rs2[31], rs2};
-      lt = $signed(r1) < $signed(r2);
-      if (lt ^ op[1]) bit_minmax = rs2;
-      else bit_minmax = rs1;
-    end
-  endfunction
   function automatic [31:0] bit_orcb;
     input [31:0] rs1;
     logic [31:0] res;
@@ -129,52 +94,6 @@ package functions;
     begin
       for (int i = 0; i < 32; i = i + 1) res[i] = rs1[31-i];
       bit_rev1 = res;
-    end
-  endfunction
-  function automatic [31:0] bit_bset;
-    input [31:0] rs1;
-    input [31:0] rs2;
-    logic [31:0] res;
-    begin
-      res           = rs1;
-      res[rs2[4:0]] = 1'b1;
-      bit_bset      = res;
-    end
-  endfunction
-  function automatic [31:0] bit_bclr;
-    input [31:0] rs1;
-    input [31:0] rs2;
-    logic [31:0] res;
-    begin
-      res           = rs1;
-      res[rs2[4:0]] = 1'b0;
-      bit_bclr      = res;
-    end
-  endfunction
-  function automatic [31:0] bit_binv;
-    input [31:0] rs1;
-    input [31:0] rs2;
-    logic [31:0] res;
-    begin
-      res           = rs1;
-      res[rs2[4:0]] = ~res[rs2[4:0]];
-      bit_binv      = res;
-    end
-  endfunction
-  function automatic [31:0] bit_bext;
-    input [31:0] rs1;
-    input [31:0] rs2;
-    begin
-      if (rs1[rs2[4:0]] == 1) bit_bext = 1;
-      else bit_bext = 0;
-    end
-  endfunction
-  function automatic [31:0] bit_shadd;
-    input [31:0] rs1;
-    input [31:0] rs2;
-    input [1:0] index;
-    begin
-      bit_shadd = rs2 + (rs1 << index);
     end
   endfunction
   function automatic rs_entry_type rs_wakeup_all;

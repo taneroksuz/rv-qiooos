@@ -12,10 +12,14 @@ module alu (
   logic [31:0] result;
 
   logic [0:0] subtract;
+  logic [0:0] op_signed;
 
   logic [32:0] op1;
   logic [32:0] op2;
   logic [32:0] sum;
+
+  logic [0:0] equal;
+  logic [0:0] less;
 
   logic [ 0:0] shift_sign;
   logic [31:0] shift_in;
@@ -26,11 +30,15 @@ module alu (
 
     rdata2 = multiplexer(alu_in.imm, alu_in.rdata2, alu_in.sel);
 
-    subtract = alu_in.alu_op.alu_sub | alu_in.alu_op.alu_slt | alu_in.alu_op.alu_sltu;
+    subtract  = alu_in.alu_op.alu_sub | alu_in.alu_op.alu_slt | alu_in.alu_op.alu_sltu | alu_in.branch;
+    op_signed = (alu_in.branch == 1) ? (alu_in.bcu_op.bcu_blt | alu_in.bcu_op.bcu_bge) : alu_in.alu_op.alu_slt;
 
-    op1 = {alu_in.alu_op.alu_slt & alu_in.rdata1[31], alu_in.rdata1};
-    op2 = {alu_in.alu_op.alu_slt & rdata2[31], rdata2} ^ {33{subtract}};
+    op1 = {op_signed & alu_in.rdata1[31], alu_in.rdata1};
+    op2 = {op_signed & rdata2[31], rdata2} ^ {33{subtract}};
     sum = op1 + op2 + {32'b0, subtract};
+
+    equal = alu_in.rdata1 == rdata2;
+    less  = sum[32];
 
     for (int i = 0; i < 32; i = i + 1) begin
       shift_in[i] = (alu_in.alu_op.alu_sll == 1) ? alu_in.rdata1[31-i] : alu_in.rdata1[i];
@@ -46,12 +54,15 @@ module alu (
     result = {32{alu_in.alu_op.alu_add | alu_in.alu_op.alu_sub}} & sum[31:0];
     result = result | ({32{alu_in.alu_op.alu_sll}} & shift_left);
     result = result | ({32{alu_in.alu_op.alu_srl | alu_in.alu_op.alu_sra}} & shift_right);
-    result = result | {31'b0, (alu_in.alu_op.alu_slt | alu_in.alu_op.alu_sltu) & sum[32]};
+    result = result | {31'b0, (alu_in.alu_op.alu_slt | alu_in.alu_op.alu_sltu) & less};
     result = result | ({32{alu_in.alu_op.alu_and}} & alu_in.rdata1 & rdata2);
     result = result | ({32{alu_in.alu_op.alu_or}} & (alu_in.rdata1 | rdata2));
     result = result | ({32{alu_in.alu_op.alu_xor}} & (alu_in.rdata1 ^ rdata2));
 
     alu_out.result = result;
+    alu_out.branch = alu_in.branch & ((alu_in.bcu_op.bcu_beq & equal) | (alu_in.bcu_op.bcu_bne & ~equal) |
+                                      ((alu_in.bcu_op.bcu_blt | alu_in.bcu_op.bcu_bltu) & less) |
+                                      ((alu_in.bcu_op.bcu_bge | alu_in.bcu_op.bcu_bgeu) & ~less));
 
   end
 

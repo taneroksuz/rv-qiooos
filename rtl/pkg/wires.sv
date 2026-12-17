@@ -214,10 +214,15 @@ package wires;
     logic [31:0] rdata2;
     logic [31:0] imm;
     logic [0:0]  sel;
+    logic [0:0]  branch;
     alu_op_type  alu_op;
+    bcu_op_type  bcu_op;
   } alu_in_type;
 
-  typedef struct packed {logic [31:0] result;} alu_out_type;
+  typedef struct packed {
+    logic [31:0] result;
+    logic [0:0]  branch;
+  } alu_out_type;
 
   typedef struct packed {
     logic [31:0] rdata1;
@@ -232,39 +237,23 @@ package wires;
   } div_out_type;
 
   typedef struct packed {
-    logic [31:0] data1;
-    logic [31:0] data2;
-    logic [31:0] op1;
     logic [31:0] op2;
-    logic [0:0]  op1_signed;
-    logic [0:0]  op2_signed;
     logic [0:0]  op1_neg;
-    logic [5:0]  counter;
-    logic [64:0] result;
-    logic [0:0]  division;
+    logic [0:0]  op2_neg;
     logic [0:0]  negativ;
-    logic [0:0]  divisionbyzero;
-    logic [0:0]  overflow;
-    logic [0:0]  ready;
-    div_op_type  div_op;
+    logic [0:0]  remainder;
+    logic [5:0]  counter;
+    logic [63:0] result;
   } div_reg_type;
 
   localparam div_reg_type init_div_reg = '{
-      data1: 0,
-      data2: 0,
-      op1: 0,
       op2: 0,
-      op1_signed: 0,
-      op2_signed: 0,
       op1_neg: 0,
-      counter: 0,
-      result: 0,
-      division: 0,
+      op2_neg: 0,
       negativ: 0,
-      divisionbyzero: 0,
-      overflow: 0,
-      ready: 0,
-      div_op: init_div_op
+      remainder: 0,
+      counter: 0,
+      result: 0
   };
 
   typedef struct packed {
@@ -274,15 +263,6 @@ package wires;
   } mul_in_type;
 
   typedef struct packed {logic [31:0] result;} mul_out_type;
-
-  typedef struct packed {
-    logic [31:0] rdata1;
-    logic [31:0] rdata2;
-    logic [0:0]  enable;
-    bcu_op_type  bcu_op;
-  } bcu_in_type;
-
-  typedef struct packed {logic [0:0] branch;} bcu_out_type;
 
   typedef struct packed {
     logic [31:0] rdata1;
@@ -1034,7 +1014,6 @@ package wires;
     csr_out_type                        csr;
     alu_out_type [ALU_COUNT-1:0]        alu_out;
     agu_out_type [AGU_COUNT-1:0]        agu_out;
-    bcu_out_type [BCU_COUNT-1:0]        bcu_out;
     mul_out_type [MUL_COUNT-1:0]        mul_out;
     div_out_type                        div_out;
     bit_alu_out_type [BITALU_COUNT-1:0] bit_alu_out;
@@ -1044,7 +1023,6 @@ package wires;
   typedef struct packed {
     alu_in_type [ALU_COUNT-1:0]                    alu_in;
     agu_in_type [AGU_COUNT-1:0]                    agu_in;
-    bcu_in_type [BCU_COUNT-1:0]                    bcu_in;
     mul_in_type [MUL_COUNT-1:0]                    mul_in;
     div_in_type                                    div_in;
     bit_alu_in_type [BITALU_COUNT-1:0]             bit_alu_in;
