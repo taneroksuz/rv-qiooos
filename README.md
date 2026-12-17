@@ -221,23 +221,23 @@ Utilization after place and route with `fpga/<tool>/synthesis.tcl` (CPU at
 25 MHz). "Whole design" includes the SoC (bus, CLINT, UART, SPI, ROM, TIM) and
 the external memory controller; "CPU" is the core alone (`soc_comp/cpu_comp`).
 
-Digilent Nexys 4 DDR (xc7a100tcsg324-1), Vivado 2026.1, worst setup slack 0.192 ns:
+Digilent Nexys 4 DDR (xc7a100tcsg324-1), Vivado 2026.1, worst setup slack 0.424 ns:
 
 | Resource | Whole design | CPU | Device |
 |----------|-------------:|----:|-------:|
-| LUTs | 48,301 | 46,885 | 63,400 |
+| LUTs | 46,988 | 45,572 | 63,400 |
 | LUTs as memory | 2,304 | 2,304 | 19,000 |
-| Registers (FFs) | 14,422 | 12,701 | 126,800 |
+| Registers (FFs) | 14,330 | 12,609 | 126,800 |
 | Block RAM (36 Kb tiles) | 104.5 | 40.5 | 135 |
 | DSP48E1 | 8 | 8 | 240 |
 
-Terasic DE23-Lite (A3CZ135BB18AE7S), Quartus Prime Pro 26.3, worst setup slack 0.999 ns:
+Terasic DE23-Lite (A3CZ135BB18AE7S), Quartus Prime Pro 26.3, worst setup slack 1.027 ns:
 
 | Resource | Whole design | CPU | Device |
 |----------|-------------:|----:|-------:|
-| ALMs | 34,953 | 33,019 | 45,800 |
-| ALUTs | 48,858 | 46,238 | – |
-| Registers | 16,830 | 15,472 | – |
+| ALMs | 35,218 | 33,265 | 45,800 |
+| ALUTs | 50,824 | 48,169 | – |
+| Registers | 16,660 | 15,307 | – |
 | M20K blocks | 196 | 68 | 353 |
 | Block memory bits | 3,334,144 | 1,236,992 | 7,229,440 |
 | DSP blocks | 4 | 4 | 184 |
