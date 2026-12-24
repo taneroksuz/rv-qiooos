@@ -1,28 +1,21 @@
-import configure::*;
 import wires::*;
+import wishbone::*;
+import memory_map::*;
 
 module bus (
   input  logic        reset,
   input  logic        clear,
   input  logic        clock,
-  input  mem_in_type  imem_in  [0:1],
-  output mem_out_type imem_out [0:1],
-  input  mem_in_type  dmem_in  [0:1],
-  output mem_out_type dmem_out [0:1],
-  input  mem_out_type itim_out [0:1],
-  input  mem_out_type dtim_out [0:1],
-  output mem_in_type  itim_in  [0:1],
-  output mem_in_type  dtim_in  [0:1],
-  input  mem_out_type rom_out,
-  input  mem_out_type ram_out,
-  input  mem_out_type spi_out,
-  input  mem_out_type clint_out,
-  input  mem_out_type uart_out,
-  output mem_in_type  rom_in,
-  output mem_in_type  ram_in,
-  output mem_in_type  spi_in,
-  output mem_in_type  clint_in,
-  output mem_in_type  uart_in
+  input  mem_in_type  imem_in [0:1],
+  output mem_out_type imem_out[0:1],
+  input  mem_in_type  dmem_in [0:1],
+  output mem_out_type dmem_out[0:1],
+  input  mem_out_type itim_out[0:1],
+  input  mem_out_type dtim_out[0:1],
+  output mem_in_type  itim_in [0:1],
+  output mem_in_type  dtim_in [0:1],
+  output wb_in_type   wb_in,
+  input  wb_out_type  wb_out
 );
   timeunit 1ns;
   timeprecision 1ps;
@@ -148,21 +141,13 @@ module bus (
     .mem_out (bridge_out)
   );
 
-  bridge bridge_comp (
-    .reset     (reset),
-    .clock     (clock),
-    .bridge_in (bridge_in),
-    .bridge_out(bridge_out),
-    .rom_in    (rom_in),
-    .ram_in    (ram_in),
-    .spi_in    (spi_in),
-    .clint_in  (clint_in),
-    .uart_in   (uart_in),
-    .rom_out   (rom_out),
-    .ram_out   (ram_out),
-    .spi_out   (spi_out),
-    .clint_out (clint_out),
-    .uart_out  (uart_out)
+  wb_master wb_master_comp (
+    .reset  (reset),
+    .clock  (clock),
+    .mem_in (bridge_in),
+    .mem_out(bridge_out),
+    .wb_in  (wb_in),
+    .wb_out (wb_out)
   );
 
 endmodule
