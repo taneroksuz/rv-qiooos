@@ -210,7 +210,8 @@ module rob (
       v.store_count = v.store_count + ISSUE_CNT_BITS'(1);
     end
     for (int k = 1; k < ISSUE_WIDTH; k++) begin
-      v.commit[k] = v.h_done[k] && v.commit[k-1] && !v.h_stop[k-1] && (!v.h[k].store || (v.store_count < v.store_room));
+      v.commit[k] = v.h_done[k] && v.commit[k-1] && !v.h_stop[k-1] && !rob_in.single &&
+          (!v.h[k].store || (v.store_count < v.store_room));
       if (v.commit[k] && v.h[k].store) begin
         v.store_count = v.store_count + ISSUE_CNT_BITS'(1);
       end

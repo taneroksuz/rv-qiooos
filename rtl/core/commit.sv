@@ -48,6 +48,8 @@ module commit (
   commit_reg_type r, rin;
   commit_reg_type v;
 
+  logic [0:0] stepped;
+
   always_comb begin
     v = init_commit_reg;
     for (int k = 0; k < ISSUE_WIDTH; k++) begin
@@ -55,7 +57,8 @@ module commit (
       v.c[k] = commit_in.commit_valid[k];
     end
 
-    v.irq_take = commit_in.irpt && v.c[0] && !v.e[0].exception;
+    v.irq_take = (commit_in.irpt && v.c[0] && !v.e[0].exception) ||
+        ((commit_in.dhalt || (commit_in.step && stepped)) && v.c[0]);
 
     v.any_flush = 1'b0;
     for (int k = 0; k < ISSUE_WIDTH; k++) begin
@@ -130,6 +133,7 @@ module commit (
         end
         if (v.e[k].mret) begin
           v.csr_ein.mret = 1'b1;
+          v.csr_ein.dret = v.e[k].caddr == csr_dret;
           v.csr_ein.epc  = v.e[k].pc;
         end
         if (v.e[k].exception) begin
@@ -163,10 +167,12 @@ module commit (
 
   always_ff @(posedge clock) begin
     if (reset == 0) begin
-      r <= init_commit_reg;
+      r       <= init_commit_reg;
+      stepped <= 0;
     end
     else begin
-      r <= rin;
+      r       <= rin;
+      stepped <= commit_in.step & (stepped | v.do_commit[0]);
     end
   end
 

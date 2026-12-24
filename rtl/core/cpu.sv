@@ -12,7 +12,8 @@ module cpu (
   input  logic        [ 0:0] meip,
   input  logic        [ 0:0] msip,
   input  logic        [ 0:0] mtip,
-  input  logic        [63:0] mtime
+  input  logic        [63:0] mtime,
+  input  logic        [ 0:0] haltreq
 );
   timeunit 1ns;
   timeprecision 1ps;
@@ -275,7 +276,10 @@ module cpu (
       assign cdb_load[i]                  = msu_out.cdb[i];
     end
   endgenerate
-  assign commit_in.irpt = csr_out.irpt;
+  assign rob_in.single   = csr_out.step;
+  assign commit_in.irpt  = csr_out.irpt;
+  assign commit_in.dhalt = csr_out.dhalt;
+  assign commit_in.step  = csr_out.step;
   generate
     for (i = 0; i < ISSUE_WIDTH; i++) begin : g_commit_in
       assign commit_in.commit_valid[i] = rob_out.commit_valid[i];
@@ -372,7 +376,8 @@ module cpu (
     .meip   (meip),
     .msip   (msip),
     .mtip   (mtip),
-    .mtime  (mtime)
+    .mtime  (mtime),
+    .haltreq(haltreq)
   );
   fetch fetch_comp (
     .reset    (reset),

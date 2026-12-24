@@ -593,6 +593,7 @@ package wires;
     logic [ISSUE_WIDTH-1:0][0:0] valid;
     logic [31:0]                 pc;
     logic [0:0]                  mret;
+    logic [0:0]                  dret;
     logic [0:0]                  irpt;
     logic [0:0]                  exception;
     logic [31:0]                 epc;
@@ -604,6 +605,7 @@ package wires;
       valid: '{default: 0},
       pc: 0,
       mret: 0,
+      dret: 0,
       irpt: 0,
       exception: 0,
       epc: 0,
@@ -619,6 +621,9 @@ package wires;
     logic [31:0] mepc;
     logic [31:0] cdata;
     logic [1:0]  fs;
+    logic [0:0]  dhalt;
+    logic [0:0]  dmode;
+    logic [0:0]  step;
   } csr_out_type;
 
   typedef struct packed {
@@ -930,6 +935,7 @@ package wires;
     rob_entry_type [ISSUE_WIDTH+2*MEM_ISSUE_WIDTH-1:0]           write_entry;
     logic [ISSUE_WIDTH+2*MEM_ISSUE_WIDTH-1:0][0:0]               write_en;
     logic [MEM_ISSUE_WIDTH-1:0][0:0]                             store_slot_free;
+    logic [0:0]                                                  single;
   } rob_in_type;
 
   typedef struct packed {
@@ -1088,6 +1094,8 @@ package wires;
     logic [ISSUE_WIDTH-1:0][0:0]     commit_valid;
     rob_entry_type [ISSUE_WIDTH-1:0] entry;
     logic [0:0]                      irpt;
+    logic [0:0]                      dhalt;
+    logic [0:0]                      step;
   } commit_in_type;
 
   typedef struct packed {
