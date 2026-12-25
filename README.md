@@ -227,12 +227,14 @@ Sizes and the clock frequencies are set in `rtl/configure.sv` and in the
 
 The SoC bus is Wishbone B4 in pipelined mode (`rtl/pkg/wishbone.sv`): `cyc`,
 `stb`, `we`, `sel`, `adr`, `dat` from the master, `ack`, `err`, `stall`, `dat`
-from the slave. `wb_master.sv` turns the core's memory requests into Wishbone
-cycles, `wb_arbiter.sv` shares the bus between the core, the DMA controller and
+from the slave. `wb_master.sv` registers the core's memory requests and drives
+them as Wishbone cycles one clock later, `wb_arbiter.sv` shares the bus between the core, the DMA controller and
 the system bus access of the debug module (round robin per transfer), and `wb_decoder.sv` selects the slave from the
 memory map. Each master has at most one transfer outstanding; every slave
 accepts a request at once (`stall` is 0) and acknowledges it one or more cycles
-later. Registers are 32 bits wide at word addresses.
+later, except the board memory: its clock-domain crossing (`cdc.sv`) holds
+`stall` while a transfer is outstanding. The crossing, the DDR2 controller and
+the SDRAM controller all use the Wishbone interface. Registers are 32 bits wide at word addresses.
 
 The DMA controller reaches the RAM and the peripherals but not ITIM and DTIM,
 which belong to the core.
@@ -444,23 +446,23 @@ Utilization after place and route with `fpga/<tool>/synthesis.tcl` (CPU at
 25 MHz). "Whole design" includes the SoC (bus, CLIC, CLINT, peripherals, debug module, ROM, TIM) and
 the external memory controller; "CPU" is the core alone (`soc_comp/cpu_comp`).
 
-Digilent Nexys 4 DDR (xc7a100tcsg324-1), Vivado 2026.1, worst setup slack 0.171 ns:
+Digilent Nexys 4 DDR (xc7a100tcsg324-1), Vivado 2026.1, worst setup slack 0.874 ns:
 
 | Resource | Whole design | CPU | Device |
 |----------|-------------:|----:|-------:|
-| LUTs | 48,561 | 45,216 | 63,400 |
+| LUTs | 48,192 | 45,092 | 63,400 |
 | LUTs as memory | 2,304 | 2,304 | 19,000 |
-| Registers (FFs) | 16,199 | 12,700 | 126,800 |
+| Registers (FFs) | 16,208 | 12,698 | 126,800 |
 | Block RAM (36 Kb tiles) | 105 | 40.5 | 135 |
 | DSP48E1 | 8 | 8 | 240 |
 
-Terasic DE23-Lite (A3CZ135BB18AE7S), Quartus Prime Pro 26.3, worst setup slack 4.347 ns:
+Terasic DE23-Lite (A3CZ135BB18AE7S), Quartus Prime Pro 26.3, worst setup slack 4.709 ns:
 
 | Resource | Whole design | CPU | Device |
 |----------|-------------:|----:|-------:|
-| ALMs | 35,743 | 32,046 | 45,800 |
-| ALUTs | 49,875 | 44,833 | – |
-| Registers | 18,498 | 15,373 | – |
+| ALMs | 36,016 | 32,664 | 45,800 |
+| ALUTs | 50,845 | 45,891 | – |
+| Registers | 18,501 | 15,373 | – |
 | M20K blocks | 196 | 68 | 353 |
 | Block memory bits | 3,334,144 | 1,236,992 | 7,229,440 |
 | DSP blocks | 4 | 4 | 184 |
