@@ -327,8 +327,8 @@ module btac (
     else begin
 
       typedef struct packed {
-        logic [1:0][31:0] maddr;
-        logic [1:0][0:0]  miss;
+        logic [ISSUE_WIDTH-1:0][31:0] maddr;
+        logic [ISSUE_WIDTH-1:0][0:0]  miss;
       } reg_type;
 
       localparam reg_type init_reg = '{maddr : '{default: 0}, miss : '{default: 0}};
@@ -339,20 +339,20 @@ module btac (
 
         v = r;
 
-        for (int p = 0; p < 4; p++) begin
+        for (int p = 0; p < ISSUE_WIDTH; p++) begin
           v.maddr[p] = btac_in.upd_addr[p];
           v.miss[p]  = btac_in.upd_jump[p];
         end
 
         rin = v;
 
-        for (int k = 0; k < 4; k++) begin
+        for (int k = 0; k < ISSUE_WIDTH; k++) begin
           btac_out.pred[k].taken  = 0;
           btac_out.pred[k].taddr  = 0;
           btac_out.pred[k].tsat   = 0;
           btac_out.pred[k].tmatch = 0;
         end
-        for (int p = 0; p < 4; p++) begin
+        for (int p = 0; p < ISSUE_WIDTH; p++) begin
           btac_out.pred_maddr[p] = v.maddr[p];
           btac_out.pred_miss[p]  = v.miss[p];
         end

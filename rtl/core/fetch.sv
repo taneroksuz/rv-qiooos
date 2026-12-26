@@ -31,7 +31,7 @@ module fetch (
 
     v.flush = flush | v.fence;
     for (int p = 0; p < ISSUE_WIDTH; p++) begin
-      v.flush = v.flush | fetch_in.btac_out.pred[p].taken;
+      v.flush = v.flush | (fetch_in.btac_out.pred[p].taken & ~stall);
     end
 
     if (fetch_in.cache_out.mem_ready == 1) begin
@@ -126,16 +126,16 @@ module fetch (
     else if (fetch_in.btac_out.pred_miss[3]) begin
       v.ipc = fetch_in.btac_out.pred_maddr[3];
     end
-    else if (fetch_in.btac_out.pred[0].taken) begin
+    else if (fetch_in.btac_out.pred[0].taken && stall == 0) begin
       v.ipc = fetch_in.btac_out.pred[0].taddr;
     end
-    else if (fetch_in.btac_out.pred[1].taken) begin
+    else if (fetch_in.btac_out.pred[1].taken && stall == 0) begin
       v.ipc = fetch_in.btac_out.pred[1].taddr;
     end
-    else if (fetch_in.btac_out.pred[2].taken) begin
+    else if (fetch_in.btac_out.pred[2].taken && stall == 0) begin
       v.ipc = fetch_in.btac_out.pred[2].taddr;
     end
-    else if (fetch_in.btac_out.pred[3].taken) begin
+    else if (fetch_in.btac_out.pred[3].taken && stall == 0) begin
       v.ipc = fetch_in.btac_out.pred[3].taddr;
     end
     else if (v.stall == 0) begin

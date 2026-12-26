@@ -20,8 +20,27 @@ module cpu (
 
   if (ARCH_REGS != 32) $error("configure::ARCH_REGS must be 32 for the RV32I register encoding");
   if (PRF_DEPTH <= ARCH_REGS) $error("configure::PRF_DEPTH must be greater than ARCH_REGS");
+  if (FLIST_DEPTH != PRF_DEPTH - ARCH_REGS) $error("configure::FLIST_DEPTH must be PRF_DEPTH - ARCH_REGS");
   if (FLIST_DEPTH < ISSUE_WIDTH) $error("configure::PRF_DEPTH - ARCH_REGS must be at least ISSUE_WIDTH");
-  if (ISSUE_WIDTH != (1 << ISSUE_ADDR_BITS)) $error("configure::ISSUE_WIDTH must be a power of two");
+  if (ISSUE_WIDTH != 4) $error("configure::ISSUE_WIDTH must be 4");
+  if (MEM_ISSUE_WIDTH != 2) $error("configure::MEM_ISSUE_WIDTH must be 2");
+  if (ALU_COUNT != ISSUE_WIDTH) $error("configure::ALU_COUNT must be ISSUE_WIDTH");
+  if (LSU_COUNT != MEM_ISSUE_WIDTH) $error("configure::LSU_COUNT must be MEM_ISSUE_WIDTH");
+  if (AGU_COUNT != ISSUE_WIDTH + MEM_ISSUE_WIDTH) $error("configure::AGU_COUNT must be ISSUE_WIDTH + MEM_ISSUE_WIDTH");
+  if (MUL_COUNT < 1 || MUL_COUNT > ISSUE_WIDTH - 1) $error("configure::MUL_COUNT must be between 1 and ISSUE_WIDTH - 1");
+  if (DIV_COUNT != 1) $error("configure::DIV_COUNT must be 1");
+  if (CSR_ALU_COUNT != 1) $error("configure::CSR_ALU_COUNT must be 1");
+  if (BITALU_COUNT < 1 || BITALU_COUNT > ISSUE_WIDTH) $error("configure::BITALU_COUNT must be between 1 and ISSUE_WIDTH");
+  if (AGU_BRANCH_COUNT < 1 || AGU_BRANCH_COUNT > ISSUE_WIDTH) $error("configure::AGU_BRANCH_COUNT must be between 1 and ISSUE_WIDTH");
+  if ((CACHE_WIDTH & (CACHE_WIDTH - 1)) != 0) $error("configure::CACHE_WIDTH must be a power of two");
+  if (CACHE_WIDTH < ISSUE_WIDTH) $error("configure::CACHE_WIDTH must be at least ISSUE_WIDTH");
+  if ((CACHE_DEPTH & (CACHE_DEPTH - 1)) != 0) $error("configure::CACHE_DEPTH must be a power of two");
+  if (BUFFER_WIDTH != 2 * CACHE_WIDTH) $error("configure::BUFFER_WIDTH must be 2 * CACHE_WIDTH");
+  if ((BUFFER_DEPTH & (BUFFER_DEPTH - 1)) != 0) $error("configure::BUFFER_DEPTH must be a power of two");
+  if (BUFFER_DEPTH < 4) $error("configure::BUFFER_DEPTH must be at least 4");
+  if (PC_INCREMENTS != 4 * CACHE_WIDTH) $error("configure::PC_INCREMENTS must be 4 * CACHE_WIDTH");
+  if (BTB_DEPTH < 2 || (BTB_DEPTH & (BTB_DEPTH - 1)) != 0) $error("configure::BTB_DEPTH must be a power of two and at least 2");
+  if (BHT_DEPTH < 2 || (BHT_DEPTH & (BHT_DEPTH - 1)) != 0) $error("configure::BHT_DEPTH must be a power of two and at least 2");
   if (ROB_DEPTH % ISSUE_WIDTH != 0) $error("configure::ROB_DEPTH must be a multiple of ISSUE_WIDTH");
   if (ROB_DEPTH < ISSUE_WIDTH) $error("configure::ROB_DEPTH must be at least ISSUE_WIDTH");
   if (RS_INT_DEPTH < ISSUE_WIDTH) $error("configure::RS_INT_DEPTH must be at least ISSUE_WIDTH");
