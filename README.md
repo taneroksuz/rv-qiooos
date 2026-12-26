@@ -1,6 +1,6 @@
 # RV-QIOOOS (RISC-V Quad-Issue Out-Of-Order Superscalar)
 
-An 8-stage quad-issue out-of-order superscalar RV32IMCB processor with a small SoC for simulation and FPGA boards.
+A 7-stage quad-issue out-of-order superscalar RV32IMCB processor with a small SoC for simulation and FPGA boards.
 
 ## Highlights
 
@@ -8,7 +8,7 @@ An 8-stage quad-issue out-of-order superscalar RV32IMCB processor with a small S
 |------|----------|-----|-------------:|----------:|-------------------:|
 | [rv-siios](https://github.com/taneroksuz/rv-siios) | 2-stage, single-issue, in-order | RV32IMC | 3.709 | 1.513 | 2,878 |
 | [rv-diios](https://github.com/taneroksuz/rv-diios) | 6-stage, dual-issue, in-order | RV32IMCB | 5.453 | 2.230 | 9,479 |
-| **rv-qiooos** | 8-stage, quad-issue, out-of-order | RV32IMCB | **6.384** | **2.373** | 45,092 |
+| **rv-qiooos** | 7-stage, quad-issue, out-of-order | RV32IMCB | **6.384** | **2.373** | 45,092 |
 
 - Runs on Digilent Nexys 4 DDR (Artix-7) and Terasic DE23-Lite (Agilex 3), with SoC, Wishbone bus, CLIC, debug module (JTAG, OpenOCD, GDB) and FreeRTOS
 - Verified with riscv-tests, CoreMark, Dhrystone and FreeRTOS in Verilator; details in [Results](#results) and [FPGA resources](#fpga-resources)
@@ -43,36 +43,41 @@ An 8-stage quad-issue out-of-order superscalar RV32IMCB processor with a small S
   +--------------------------------------------------------------------------------------+
     |
     v
-+=============================================== FETCH ================================================+
++=========================================== STAGE 1: FETCH ===========================================+
+| instruction cache read request (tag and data RAMs)                                                   |
++======================================================================================================+
+    |
+    v
++========================================== STAGE 2: DECODE ===========================================+
 | +----------------------------------------------+   +--------------------------------------------+    |
-| | instruction cache: direct mapped, 8 x 32-bit |   | BTAC: BTB (512 entries) + bimodal BHT      |    |
-| | words per line, refilled over 2 instruction  |   | (1024 x 2-bit counters), looked up with    |    |
-| | ports, invalidated by fence                  |   | the PCs leaving the buffer; predicted      |    |
-| +----------------------------------------------+   | taken redirects next PC                    |    |
-|                       | 256 bits                   +--------------------------------------------+    |
-|                       v                                                                              |
-| +----------------------------------------------+                                                     |
-| | instruction buffer: 16-bit parcels, aligns   |                                                     |
+| | instruction cache hit check: direct mapped,  |   | BTAC lookup with the PCs leaving the       |    |
+| | 8 x 32-bit words per line, refilled over 2   |   | buffer: BTB (512 entries) + bimodal BHT    |    |
+| | instruction ports, invalidated by fence      |   | (1024 x 2-bit counters)                    |    |
+| +----------------------------------------------+   +--------------------------------------------+    |
+|                       | 256 bits                                         ^                           |
+|                       v                                                  |                           |
+| +----------------------------------------------+                         |                           |
+| | instruction buffer: 16-bit parcels, aligns   |-------------------------+                           |
 | | compressed and 32-bit instructions, hands    |                                                     |
 | | out up to 4 a cycle                          |                                                     |
 | +----------------------------------------------+                                                     |
-|     | 4 instructions                                                                                 |
+|                       |                                                                              |
+|                       v                                                                              |
+| +----------------------------------------------------------------------------------------------+     |
+| | 4 lanes, each: base decoder (32-bit instructions) + compressed decoder (16-bit instructions) |     |
+| +----------------------------------------------------------------------------------------------+     |
 +======================================================================================================+
     |
     v
-+=============================================== DECODE ===============================================+
-| 4 lanes, each: base decoder (32-bit instructions) + compressed decoder (16-bit instructions)         |
-+======================================================================================================+
-    |
-    v
-+========================================= RENAME / DISPATCH ==========================================+
++===================================== STAGE 3: RENAME / DISPATCH =====================================+
+| BTAC prediction: predicted taken redirects next PC and drops the lanes after the branch              |
 | +--------------------------------+  +----------------------------+  +----------------------------+   |
 | | RAT: speculative and committed |  | free list: 32 physical     |  | physical register file:    |   |
 | | map of the 32 registers        |  | registers                  |  | 64 x 32 bit, read operands |   |
 | +--------------------------------+  +----------------------------+  | and ready bits (8 ports)   |   |
 |                                                                     +----------------------------+   |
-| lanes after a predicted taken branch are dropped; the group of 4 dispatches only when every          |
-| instruction gets a ROB entry, a reservation station entry and, if it writes a register, a tag        |
+| the group of 4 dispatches only when every instruction gets a ROB entry, a reservation station        |
+| entry and, if it writes a register, a physical register                                              |
 |                                                                                                      |
 |     | all except load and store                 | load, store                      | all             |
 |     v                                           v                                  v                 |
@@ -83,37 +88,41 @@ An 8-stage quad-issue out-of-order superscalar RV32IMCB processor with a small S
 +======================================================================================================+
     |
     v
-+=============================================== ISSUE ================================================+
++====================================== STAGE 4: ISSUE / EXECUTE ======================================+
 | +------------------------------------------------+  +---------------------------------------------+  |
-| | integer: wake-up from the CDB, oldest first,   |  | memory: up to 2 a cycle; a load waits while |  |
-| | up to 4 a cycle; at most 2 branch/jump/auipc,  |  | an older store may write the same address   |  |
-| | 2 multiplications, 1 division (one in flight), |  +---------------------------------------------+  |
-| | 1 bit manipulation, 1 CSR (at the ROB head)    |                                                   |
+| | integer select: wake-up from the CDB, oldest   |  | memory select: up to 2 a cycle; a load      |  |
+| | first, up to 4 a cycle; at most 2 branch/jump/ |  | waits while an older store may write the    |  |
+| | auipc, 2 multiplications, 1 division (one in   |  | same address                                |  |
+| | flight), 1 bit manipulation, 1 CSR (at the ROB |  +---------------------------------------------+  |
+| | head)                                          |                         |                         |
+| +------------------------------------------------+                         v                         |
+|                         |                           +---------------------------------------------+  |
+|                         v                           | 2 memory lanes                              |  |
+| +------------------------------------------------+  |   2 AGU (address, misalign check)           |  |
+| | 4 integer lanes                                |  |   load: data port request, LSU aligns and   |  |
+| |   4 ALU (base, branch compare)                 |  |         extends the data (extra cycles)     |  |
+| |   AGU (branch/jump target, auipc)              |  |   store: address and data go to the ROB     |  |
+| |   2 multipliers (one extra cycle)              |  +---------------------------------------------+  |
+| |   1 divider (iterative)                        |                                                   |
+| |   1 bit ALU (Zba, Zbb, Zbs)                    |                                                   |
+| |   1 CSR ALU                                    |                                                   |
 | +------------------------------------------------+                                                   |
 +======================================================================================================+
     |
     v
-+============================================== EXECUTE ===============================================+
-| +------------------------------------------------+  +---------------------------------------------+  |
-| | 4 integer lanes                                |  | 2 memory lanes                              |  |
-| |   4 ALU (base, branch compare)                 |  |   2 AGU (address, misalign check)           |  |
-| |   AGU (branch/jump target, auipc)              |  |   load: data port request, LSU aligns and   |  |
-| |   2 multipliers (one cycle more than the ALU)  |  |         extends the data                    |  |
-| |   1 divider (iterative)                        |  |   store: address and data go to the ROB     |  |
-| |   1 bit ALU (Zba, Zbb, Zbs)                    |  |                                             |  |
-| |   1 CSR ALU                                    |  |                                             |  |
-| +------------------------------------------------+  +---------------------------------------------+  |
-+======================================================================================================+
-    |
-    v
-+============================================= WRITEBACK ==============================================+
++========================================= STAGE 5: WRITEBACK =========================================+
 | CDB: 4 integer results + 2 load results; writes the physical register file, wakes up waiting         |
 | reservation station entries and marks the ROB entry done                                             |
 +======================================================================================================+
     |
     v
-+=============================================== COMMIT ===============================================+
-| up to 4 instructions a cycle, in program order, from the ROB head:                                   |
++========================================== STAGE 6: COMMIT ===========================================+
+| up to 4 done instructions a cycle, in program order, from the ROB head; checks for misprediction,    |
+| exception, interrupt, mret and fence                                                                 |
++======================================================================================================+
+    |
+    v
++========================================== STAGE 7: RETIRE ===========================================+
 |   - committed RAT update, old physical register back to the free list, CSR write                     |
 |   - stores go to the data ports through 2 store slots                                                |
 |   - branch and jump outcomes update the BTAC                                                         |
@@ -121,14 +130,17 @@ An 8-stage quad-issue out-of-order superscalar RV32IMCB processor with a small S
 +======================================================================================================+
 ```
 
+- Each stage takes one cycle. With an instruction cache hit and no stalls, an ALU instruction whose
+  fetch request goes out in cycle t is decoded in t+1, dispatched in t+2, issued and executed in
+  t+3, written back in t+4, committed in t+5 and retired in t+6 (measured in Verilator).
 - Instructions are renamed and dispatched in order, issued and executed out of order and committed
   in order.
 - Source operands are read from the physical register file at dispatch; operands that are not ready
   yet are taken from the CDB while the instruction waits in its reservation station.
-- Branches and jumps are predicted in fetch, computed in execute and checked at commit. A
-  misprediction, an exception or an interrupt flushes the pipeline at commit, restores the
+- Branches and jumps are predicted in decode and dispatch, computed in execute and checked at
+  commit. A misprediction, an exception or an interrupt flushes the pipeline at retire, restores the
   speculative RAT from the committed RAT and restarts fetch.
-- Stores write memory only at commit, so a flushed store never reaches memory.
+- Stores write memory only at retire, so a flushed store never reaches memory.
 
 ## Repository layout
 
