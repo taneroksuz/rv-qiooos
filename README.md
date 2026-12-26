@@ -33,6 +33,103 @@ An 8-stage quad-issue out-of-order superscalar RV32IMCB processor with a small S
 - Watchdog timer, single-channel DMA controller
 - RISC-V debug module (Debug Specification 1.0) with a JTAG port for OpenOCD and GDB
 
+## Pipeline
+
+```text
+  +--------------------------------------------------------------------------------------+
+  | next PC: trap -> mtvec, mret -> mepc, fence -> next instruction, mispredicted        |
+  |          branch/jump -> correct address, predicted taken -> BTB target,              |
+  |          otherwise next 32-byte block                                                |
+  +--------------------------------------------------------------------------------------+
+    |
+    v
++=============================================== FETCH ================================================+
+| +----------------------------------------------+   +--------------------------------------------+    |
+| | instruction cache: direct mapped, 8 x 32-bit |   | BTAC: BTB (512 entries) + bimodal BHT      |    |
+| | words per line, refilled over 2 instruction  |   | (1024 x 2-bit counters), looked up with    |    |
+| | ports, invalidated by fence                  |   | the PCs leaving the buffer; predicted      |    |
+| +----------------------------------------------+   | taken redirects next PC                    |    |
+|                       | 256 bits                   +--------------------------------------------+    |
+|                       v                                                                              |
+| +----------------------------------------------+                                                     |
+| | instruction buffer: 16-bit parcels, aligns   |                                                     |
+| | compressed and 32-bit instructions, hands    |                                                     |
+| | out up to 4 a cycle                          |                                                     |
+| +----------------------------------------------+                                                     |
+|     | 4 instructions                                                                                 |
++======================================================================================================+
+    |
+    v
++=============================================== DECODE ===============================================+
+| 4 lanes, each: base decoder (32-bit instructions) + compressed decoder (16-bit instructions)         |
++======================================================================================================+
+    |
+    v
++========================================= RENAME / DISPATCH ==========================================+
+| +--------------------------------+  +----------------------------+  +----------------------------+   |
+| | RAT: speculative and committed |  | free list: 32 physical     |  | physical register file:    |   |
+| | map of the 32 registers        |  | registers                  |  | 64 x 32 bit, read operands |   |
+| +--------------------------------+  +----------------------------+  | and ready bits (8 ports)   |   |
+|                                                                     +----------------------------+   |
+| lanes after a predicted taken branch are dropped; the group of 4 dispatches only when every          |
+| instruction gets a ROB entry, a reservation station entry and, if it writes a register, a tag        |
+|                                                                                                      |
+|     | all except load and store                 | load, store                      | all             |
+|     v                                           v                                  v                 |
+| +-------------------------------+  +-------------------------------+  +--------------------------+   |
+| | integer reservation station   |  | memory reservation station    |  | reorder buffer (ROB):    |   |
+| | (8 entries)                   |  | (4 entries)                   |  | 16 entries, in order     |   |
+| +-------------------------------+  +-------------------------------+  +--------------------------+   |
++======================================================================================================+
+    |
+    v
++=============================================== ISSUE ================================================+
+| +------------------------------------------------+  +---------------------------------------------+  |
+| | integer: wake-up from the CDB, oldest first,   |  | memory: up to 2 a cycle; a load waits while |  |
+| | up to 4 a cycle; at most 2 branch/jump/auipc,  |  | an older store may write the same address   |  |
+| | 2 multiplications, 1 division (one in flight), |  +---------------------------------------------+  |
+| | 1 bit manipulation, 1 CSR (at the ROB head)    |                                                   |
+| +------------------------------------------------+                                                   |
++======================================================================================================+
+    |
+    v
++============================================== EXECUTE ===============================================+
+| +------------------------------------------------+  +---------------------------------------------+  |
+| | 4 integer lanes                                |  | 2 memory lanes                              |  |
+| |   4 ALU (base, branch compare)                 |  |   2 AGU (address, misalign check)           |  |
+| |   AGU (branch/jump target, auipc)              |  |   load: data port request, LSU aligns and   |  |
+| |   2 multipliers (one cycle more than the ALU)  |  |         extends the data                    |  |
+| |   1 divider (iterative)                        |  |   store: address and data go to the ROB     |  |
+| |   1 bit ALU (Zba, Zbb, Zbs)                    |  |                                             |  |
+| |   1 CSR ALU                                    |  |                                             |  |
+| +------------------------------------------------+  +---------------------------------------------+  |
++======================================================================================================+
+    |
+    v
++============================================= WRITEBACK ==============================================+
+| CDB: 4 integer results + 2 load results; writes the physical register file, wakes up waiting         |
+| reservation station entries and marks the ROB entry done                                             |
++======================================================================================================+
+    |
+    v
++=============================================== COMMIT ===============================================+
+| up to 4 instructions a cycle, in program order, from the ROB head:                                   |
+|   - committed RAT update, old physical register back to the free list, CSR write                     |
+|   - stores go to the data ports through 2 store slots                                                |
+|   - branch and jump outcomes update the BTAC                                                         |
+|   - misprediction, exception, interrupt, mret or fence flush the pipeline and redirect next PC       |
++======================================================================================================+
+```
+
+- Instructions are renamed and dispatched in order, issued and executed out of order and committed
+  in order.
+- Source operands are read from the physical register file at dispatch; operands that are not ready
+  yet are taken from the CDB while the instruction waits in its reservation station.
+- Branches and jumps are predicted in fetch, computed in execute and checked at commit. A
+  misprediction, an exception or an interrupt flushes the pipeline at commit, restores the
+  speculative RAT from the committed RAT and restarts fetch.
+- Stores write memory only at commit, so a flushed store never reaches memory.
+
 ## Repository layout
 
 ```
